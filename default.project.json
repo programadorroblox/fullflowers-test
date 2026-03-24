@@ -1,0 +1,49 @@
+{
+  "name": "FullflowersTest",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Packages": { "$path": "Packages" },
+      "Core": { "$path": "src/Core/Shared" },
+
+      "Features": {
+        "$className": "Folder",
+        "Profile": { "$path": "src/Features/Profile/Shared" }
+      }
+    },
+
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Packages": { "$path": "ServerPackages" },
+      "Core": { "$path": "src/Core/Server" },
+
+      "Features": {
+        "$className": "Folder",
+        "Profile": { "$path": "src/Features/Profile/Server" }
+      }
+    },
+
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Core": { "$path": "src/Core/Client" },
+
+        "Features": {
+          "$className": "Folder",
+          "Profile": { "$path": "src/Features/Profile/Client" }
+        }
+      }
+    },
+
+    "ReplicatedFirst": {
+      "$className": "ReplicatedFirst",
+      "Loading": {
+        "$className": "Folder",
+        "$path": "src/Features/Loading"
+      }
+    }
+  }
+}
