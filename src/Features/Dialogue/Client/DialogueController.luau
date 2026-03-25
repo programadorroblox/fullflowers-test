@@ -8,6 +8,7 @@ local CharacterToolkit = require(ReplicatedStorage.Core.Toolkits.CharacterToolki
 local SignalToolkit = require(ReplicatedStorage.Core.Toolkits.SignalToolkit)
 local Comm = require(ReplicatedStorage.Packages.Comm)
 local Janitor = require(ReplicatedStorage.Packages.Janitor)
+local Replica = require(ReplicatedStorage.Packages.Replica)
 
 local FurnitureComm = Comm.ClientComm.new(ReplicatedStorage, false, "FurnitureComm"):BuildObject()
 local NPCSignals = SignalToolkit.GetSignals("NPC")
@@ -17,6 +18,8 @@ local NPCsFolder = workspace:WaitForChild("NPCs")
 local camera = workspace.CurrentCamera
 local player = Players.LocalPlayer
 local janitor = Janitor.new()
+local currentNPCName = nil
+local profileReplica = nil
 
 local dialogGui = player.PlayerGui:WaitForChild("DialogueGui")
 local wrapper = dialogGui.Wrapper
@@ -29,10 +32,15 @@ local Private = {}
 local Shared = {}
 
 function Shared.OnStart()
-	NPCSignals.PromptTriggered:Connect(Private.OnPromptTriggered)
+	Replica.OnNew("Profile", Private.OnProfile)
 
+	NPCSignals.PromptTriggered:Connect(Private.OnPromptTriggered)
 	sellButton.Activated:Connect(Private.OnSellButtonActivated)
 	cancelButton.Activated:Connect(Private.OnCancelButtonActivated)
+end
+
+function Private.OnProfile(replicaInstance)
+	profileReplica = replicaInstance
 end
 
 function Private.OnPromptTriggered(npcName: string)
@@ -46,6 +54,8 @@ function Private.OnPromptTriggered(npcName: string)
 		return
 	end
 
+	currentNPCName = npcName
+
 	local character = player.Character or player.CharacterAdded:Wait()
 	CharacterToolkit.Freeze(character)
 
@@ -53,7 +63,7 @@ function Private.OnPromptTriggered(npcName: string)
 
 	CameraToolkit.AnimateTo(camera, objects.CameraHolder.CFrame)
 		:andThen(function()
-			Private.StartDialogue(npcName)
+			Private.StartDialogue()
 		end)
 		:catch(function(err)
 			warn("Camera animation failed:", err)
@@ -85,33 +95,39 @@ function Private.GetNPCObjects(npc: Model)
 end
 
 function Private.GetDialogueLine(status: string)
-	local dialogLines = Configs.DialogConfig[status]
-	if not dialogLines then
-		warn("No dialogue configuration found for item status: " .. status)
-		return
-	end
+    local npcDialogs = Configs.DialogConfig[currentNPCName]
+    if not npcDialogs then
+        warn("No dialogue configuration found for NPC: " .. currentNPCName)
+        return "..."
+    end
+    
+    local dialogLines = npcDialogs[status]
+    if not dialogLines then
+        warn("No dialogue configuration found for item status: " .. status)
+        return "..."
+    end
 
-	local line = dialogLines[math.random(1, #dialogLines)]
-	if not line then
-		warn("No dialogue lines available for item status: " .. status)
-		return
-	end
+    local line = dialogLines[math.random(1, #dialogLines)]
+    if not line then
+        warn("No dialogue lines available for item status: " .. status)
+        return "..."
+    end
 
-	return line
+    return line
 end
 
-function Private.StartDialogue(npcName: string)
-	local result = FurnitureComm:TryGetEquippedItem()
-	local line = Private.GetDialogueLine(result.Status)
+function Private.StartDialogue()
+    local result = FurnitureComm:TryGetEquippedItem()
+    local line = Private.GetDialogueLine(result.Status)
 
-	if result.Status == "OFFER" then
-		line = string.format(line, result.Value)
-	end
+    if result.Status == "OFFER" then
+        line = string.format(line, result.Value)
+    end
 
-	Private.ShowDialogue(npcName, line, result.Status)
+    Private.ShowDialogue(line, result.Status)
 end
 
-function Private.ShowDialogue(npcName: string, line: string, status: string)
+function Private.ShowDialogue(line: string, status: string)
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
 
 	janitor:Add(function()
@@ -136,16 +152,23 @@ function Private.ShowDialogue(npcName: string, line: string, status: string)
 end
 
 function Private.EndingDialogue(success: boolean)
-	local status = success and "SOLD" or "FAIL"
+    local status = success and "SOLD" or "FAIL"
 
-	sellButton.Visible = false
-	cancelButton.Visible = false
+    sellButton.Visible = false
+    cancelButton.Visible = false
 
-	local line = Private.GetDialogueLine(status)
-	content.Info.Speech.Text = line
+    local line = Private.GetDialogueLine(status)
 
-	task.wait(2)
-	Private.CloseDialogue()
+    if success then
+        task.wait(0.5)
+        local totalCoins = profileReplica and profileReplica.Data.Coins or 0
+        line = string.format(line, totalCoins)
+    end
+
+    content.Info.Speech.Text = line
+
+    task.wait(2)
+    Private.CloseDialogue()
 end
 
 function Private.CloseDialogue()

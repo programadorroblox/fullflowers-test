@@ -13,27 +13,30 @@ local ProximityPromptComponent = Component.new({
 
 function ProximityPromptComponent:Construct()
 	self._janitor = Janitor.new()
+	self._name = self.Instance.Parent.Name
 end
 
 function ProximityPromptComponent:Start()
 	local prompt: ProximityPrompt = self:_createPrompt()
 
-	DialogueSignals.DialogueEnded:Connect(function()
+	self._janitor:Add(DialogueSignals.DialogueEnded:Connect(function()
 		prompt.Enabled = true
-	end)
+	end), "Disconnect")
 
-	prompt.Triggered:Connect(function()
+	self._janitor:Add(prompt.Triggered:Connect(function()
 		prompt.Enabled = false
-		NPCSignals.PromptTriggered:Fire(self.Instance.Parent.Name)
-	end)
+		NPCSignals.PromptTriggered:Fire(self._name)
+	end), "Disconnect")
 end
 
-function ProximityPromptComponent:Stop() end
+function ProximityPromptComponent:Stop() 
+	self._janitor:Cleanup()
+end
 
 function ProximityPromptComponent:_createPrompt()
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Talk"
-	prompt.ObjectText = "NPC"
+	prompt.ObjectText = self._name
 	prompt.RequiresLineOfSight = false
 	prompt.MaxActivationDistance = 10
 	prompt.Parent = self.Instance
