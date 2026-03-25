@@ -13,7 +13,8 @@
         "Profile": { "$path": "src/Features/Profile/Shared" },
         "Furniture": { "$path": "src/Features/Furniture/Shared" },
         "NPC": { "$path": "src/Features/NPC/Shared" },
-        "Dialogue": { "$path": "src/Features/Dialogue/Shared" }
+        "Dialogue": { "$path": "src/Features/Dialogue/Shared" },
+        "CleaningStation": { "$path": "src/Features/CleaningStation/Shared" }
       }
     },
 
@@ -27,7 +28,8 @@
         "Profile": { "$path": "src/Features/Profile/Server" },
         "Furniture": { "$path": "src/Features/Furniture/Server" },
         "NPC": { "$path": "src/Features/NPC/Server" },
-        "Dialogue": { "$path": "src/Features/Dialogue/Server" }
+        "Dialogue": { "$path": "src/Features/Dialogue/Server" },
+        "CleaningStation": { "$path": "src/Features/CleaningStation/Server" }
       }
     },
 
@@ -42,7 +44,8 @@
           "Profile": { "$path": "src/Features/Profile/Client" },
           "Furniture": { "$path": "src/Features/Furniture/Client" },
           "NPC": { "$path": "src/Features/NPC/Client" },
-          "Dialogue": { "$path": "src/Features/Dialogue/Client" }
+          "Dialogue": { "$path": "src/Features/Dialogue/Client" },
+          "CleaningStation": { "$path": "src/Features/CleaningStation/Client" }
         }
       }
     },

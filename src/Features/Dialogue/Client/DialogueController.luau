@@ -127,6 +127,7 @@ function Private.ShowDialogue(npcName: string, line: string, status: string)
 	end
 
 	content.Info.Speech.Text = line
+	cancelButton.Visible = true
 	wrapper.Visible = true
 
 	janitor:Add(function()
