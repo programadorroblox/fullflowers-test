@@ -41,7 +41,7 @@ function Private.OnPlayerAdded(player: Player)
 		return DataStore:StartSessionAsync(tostring(player.UserId), {
 			Cancel = function()
 				return player.Parent ~= Players
-			end
+			end,
 		})
 	end)
 
@@ -94,8 +94,6 @@ function Private.OnPlayerRemoving(player: Player)
 		warn(`[ProfileService] No profile data found for player {player.Name} ({player.UserId})`)
 		return
 	end
-
-	data.Replica:Set({ "LastLogout" }, os.time())
 
 	data.Session:EndSession()
 end

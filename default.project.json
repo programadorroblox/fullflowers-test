@@ -10,7 +10,10 @@
 
       "Features": {
         "$className": "Folder",
-        "Profile": { "$path": "src/Features/Profile/Shared" }
+        "Profile": { "$path": "src/Features/Profile/Shared" },
+        "Furniture": { "$path": "src/Features/Furniture/Shared" },
+        "NPC": { "$path": "src/Features/NPC/Shared" },
+        "Dialogue": { "$path": "src/Features/Dialogue/Shared" }
       }
     },
 
@@ -21,7 +24,10 @@
 
       "Features": {
         "$className": "Folder",
-        "Profile": { "$path": "src/Features/Profile/Server" }
+        "Profile": { "$path": "src/Features/Profile/Server" },
+        "Furniture": { "$path": "src/Features/Furniture/Server" },
+        "NPC": { "$path": "src/Features/NPC/Server" },
+        "Dialogue": { "$path": "src/Features/Dialogue/Server" }
       }
     },
 
@@ -33,7 +39,10 @@
 
         "Features": {
           "$className": "Folder",
-          "Profile": { "$path": "src/Features/Profile/Client" }
+          "Profile": { "$path": "src/Features/Profile/Client" },
+          "Furniture": { "$path": "src/Features/Furniture/Client" },
+          "NPC": { "$path": "src/Features/NPC/Client" },
+          "Dialogue": { "$path": "src/Features/Dialogue/Client" }
         }
       }
     },
